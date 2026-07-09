@@ -31,7 +31,9 @@ function reducer(state, action) {
     case 'reset':
       return initState(state);
     case 'setMode':
-      return initState({ rule: action.rule, size: state.size }); // keep board size
+      // A rule may declare a preferred board size (e.g. Grand Fives -> 5×5);
+      // otherwise keep the current board.
+      return initState({ rule: action.rule, size: action.rule.size ?? state.size });
     case 'setSize':
       return initState({ rule: state.rule, size: action.size }); // keep rule
     default:

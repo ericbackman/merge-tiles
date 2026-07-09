@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { multiply, fibonacci, fibAdjacent, fromThree, fromFive } from './rules.js';
+import { multiply, fibonacci, fibAdjacent, fromThree, fromFive, grandFives, RULES } from './rules.js';
 import { moveTiles, gridToTiles, tilesToGrid } from './engine.js';
 
 // Apply a move under a given rule and read the first row back as numbers.
@@ -74,5 +74,21 @@ describe('fibonacci rule', () => {
   it('does NOT merge equal non-seed tiles or skipped terms', () => {
     expect(firstRow([3, 3, 0, 0], fibonacci)).toEqual([3, 3, 0, 0]);
     expect(firstRow([2, 5, 0, 0], fibonacci)).toEqual([2, 5, 0, 0]);
+  });
+});
+
+describe('grand fives (big-board mode)', () => {
+  it('is registered in RULES so the UI shows a button', () => {
+    expect(RULES.grandFives).toBe(grandFives);
+  });
+
+  it('doubles the fives just like From 5: 5+5=10', () => {
+    expect(firstRow([5, 5, 0, 0], grandFives)).toEqual([10, 0, 0, 0]);
+  });
+
+  it('declares a 5×5 preferred board and a depth-10 target', () => {
+    expect(grandFives.size).toBe(5);
+    expect(grandFives.target).toBe(5120); // 5 → 5120 is ×1024, same depth as Classic
+    expect(grandFives.spawn()).toBe(5);
   });
 });

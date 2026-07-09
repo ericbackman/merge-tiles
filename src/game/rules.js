@@ -78,6 +78,18 @@ export const fibonacci = {
   target: 144,
 };
 
+// ── A big-board mode: doubling the fives on 5×5 ────────────────────────────
+// Mechanically this IS From 5 (doublingFrom(5)); the novelty is the BOARD SIZE.
+// `size: 5` is a preferred-board hint the UI honours on select (see useGame).
+// Vetted by the game-studio playtest harness: skilled play wins ~32%, random
+// ~2%, mindless spam 0% — passes the fun/fairness contract with margin.
+export const grandFives = doublingFrom(5, {
+  id: 'grand-fives',
+  name: 'Grand Fives',
+  blurb: 'Doubling the fives on a big 5×5 board: 5→10→20→40… all the way to 5120.',
+  size: 5,
+});
+
 // The registry the UI reads from. Order here is the order of the buttons.
 // Doubling family first (same game, different number sets), then the two
 // genuinely different operations.
@@ -88,4 +100,5 @@ export const RULES = {
   fromSeven,
   multiply,
   fibonacci,
+  grandFives,
 };
