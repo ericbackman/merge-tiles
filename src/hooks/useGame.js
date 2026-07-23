@@ -1,6 +1,7 @@
 import { useReducer, useEffect } from 'react';
 import { classic } from '../game/rules.js';
 import { SIZE, init, moveTiles, spawnTile, isGameOver, hasWon } from '../game/engine.js';
+import { isAdBreakActive } from '../portal/portal.js';
 
 // Map keyboard keys -> directions. Arrow keys and WASD both work.
 const KEY_TO_DIR = {
@@ -10,7 +11,9 @@ const KEY_TO_DIR = {
 
 // State now carries `size` alongside `rule` — the two are independent knobs.
 function initState({ rule, size }) {
-  return { tiles: init(rule, size), score: 0, won: false, over: false, rule, size };
+  // `moves` counts successful moves this board — it lets the portal layer
+  // fire gameplayStart on the first real input rather than on load.
+  return { tiles: init(rule, size), score: 0, won: false, over: false, moves: 0, rule, size };
 }
 
 // All game transitions live here. The UI only dispatches intentions.
@@ -26,6 +29,7 @@ function reducer(state, action) {
         score: state.score + gained,
         won: state.won || hasWon(next, state.rule),
         over: isGameOver(next, state.rule, state.size),
+        moves: state.moves + 1,
       };
     }
     case 'reset':
@@ -51,6 +55,7 @@ export function useGame(rule = classic, size = SIZE) {
       const dir = KEY_TO_DIR[e.key];
       if (!dir) return;
       e.preventDefault(); // stop arrow keys scrolling the page
+      if (isAdBreakActive()) return; // an ad overlay is up — swallow the input
       dispatch({ type: 'move', direction: dir });
     };
     window.addEventListener('keydown', onKey);
@@ -70,6 +75,7 @@ export function useGame(rule = classic, size = SIZE) {
     const onEnd = (e) => {
       if (!tracking) return;
       tracking = false;
+      if (isAdBreakActive()) return; // an ad overlay is up — swallow the input
       const t = e.changedTouches[0];
       const dx = t.clientX - startX;
       const dy = t.clientY - startY;

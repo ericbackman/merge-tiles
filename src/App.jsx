@@ -1,7 +1,14 @@
-import { useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useGame } from './hooks/useGame.js';
 import { RULES } from './game/rules.js';
 import { DEFAULT_THEME, applyTheme, loadTheme, saveTheme } from './theme.js';
+import {
+  IS_PORTAL_BUILD,
+  gameplayStart,
+  gameplayStop,
+  reportLoadingFinished,
+  runAdBreak,
+} from './portal/portal.js';
 import Board from './components/Board.jsx';
 import ThemePicker from './components/ThemePicker.jsx';
 import './App.css';
@@ -9,7 +16,7 @@ import './App.css';
 const SIZES = [4, 5, 6];
 
 export default function App() {
-  const { tiles, score, won, over, move, reset, setMode, setSize, rule, size } = useGame();
+  const { tiles, score, won, over, moves, move, reset, setMode, setSize, rule, size } = useGame();
 
   // The switcher reads straight from the RULES registry, so adding a rule in
   // rules.js makes a button appear here automatically — no UI changes needed.
@@ -22,6 +29,31 @@ export default function App() {
     applyTheme(theme);
     saveTheme(theme);
   }, [theme]);
+
+  // Portal lifecycle: report load once; the first move of a board fires
+  // gameplayStart (input-driven, never on load), and win/game-over — or an
+  // abandoned board via reset/mode/size — fires gameplayStop.
+  useEffect(() => {
+    reportLoadingFinished();
+  }, []);
+  const wasPlaying = useRef(false);
+  useEffect(() => {
+    const active = moves > 0 && !won && !over;
+    if (active && !wasPlaying.current) gameplayStart();
+    else if (!active && wasPlaying.current) gameplayStop();
+    wasPlaying.current = active;
+  }, [moves, won, over]);
+
+  // Between-games interstitial. runAdBreak() is false when a break is already
+  // in flight — that click belongs to the ad overlay, not a second reset.
+  // Stop gameplay first: Poki only allows breaks while play is stopped, and a
+  // mid-game "New game" click is otherwise still "playing" (dedup makes this
+  // a no-op when the board already ended).
+  async function resetWithBreak() {
+    gameplayStop();
+    if (!(await runAdBreak())) return;
+    reset();
+  }
 
   return (
     <div className="app">
@@ -62,7 +94,7 @@ export default function App() {
           Score
           <strong>{score}</strong>
         </div>
-        <button onClick={reset}>New game</button>
+        <button onClick={resetWithBreak}>New game</button>
       </div>
 
       <p className="rule-blurb">{rule.blurb}</p>
@@ -74,7 +106,7 @@ export default function App() {
             <div className="overlay-text">
               {won ? `🎉 You reached ${rule.target}!` : 'Game over'}
             </div>
-            <button onClick={reset}>Play again</button>
+            <button onClick={resetWithBreak}>Play again</button>
           </div>
         )}
       </div>
@@ -91,9 +123,14 @@ export default function App() {
 
       <footer className="credit">
         An original take on the 2048 genre — mechanics inspired by{' '}
-        <a href="https://github.com/gabrielecirulli/2048" target="_blank" rel="noreferrer noopener">
-          2048 by Gabriele Cirulli
-        </a>
+        {IS_PORTAL_BUILD ? (
+          // Portals (Poki especially) reject external links — credit as text.
+          '2048 by Gabriele Cirulli'
+        ) : (
+          <a href="https://github.com/gabrielecirulli/2048" target="_blank" rel="noreferrer noopener">
+            2048 by Gabriele Cirulli
+          </a>
+        )}
         . Not affiliated. Built by Eric Backman.
       </footer>
 

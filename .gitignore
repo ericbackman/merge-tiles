@@ -1,6 +1,8 @@
 node_modules
 dist
 dist-ssr
+dist-portal
+portal-builds
 *.local
 .DS_Store
 .vite
