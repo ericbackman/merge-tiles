@@ -4,3 +4,9 @@ dist-ssr
 *.local
 .DS_Store
 .vite
+
+# Portal submission builds (npm run build:portal). Regenerable output, and the
+# zips are release bundles, not source. `dist` above does NOT cover these —
+# gitignore matches whole path segments, so `dist` never matches `dist-portal`.
+dist-portal
+portal-builds
