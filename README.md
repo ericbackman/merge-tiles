@@ -22,7 +22,7 @@ Adding a mode is a few lines of *data*, not code: see [`src/game/rules.js`](src/
 ```bash
 npm install
 npm run dev      # play at the printed localhost URL
-npm test         # run the engine test suite (28 tests)
+npm test         # run the engine test suite (38 tests)
 npm run build    # produce a static build in dist/
 ```
 
