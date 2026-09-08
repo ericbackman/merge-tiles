@@ -118,3 +118,4 @@ Update this playbook in the same commit as any operation change. Change log:
 - 2026-09-08: written during the `/finalize` pass. The Pages project name, published
   directory and deploy trigger were read from `.github/workflows/deploy.yml`; the host
   was probed live (200, public) and the last CI run confirmed green (2026-08-31).
+- 2026-09-08: **finalized to `stable`** by the /finalize audit, 6 checks passed, 0 failed. Host probed (200, public); the engine suite was run and measured at 38 tests, correcting a README that said 28. Caveats travel with the verdict in pulse-state.json.
